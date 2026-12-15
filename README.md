@@ -63,6 +63,11 @@ batterie presque vide. Le bouton SOS d'un widget ouvre un compte à rebours de
 `WidgetShotTest` les dessine (avec `SHOTS=dossier`, il enregistre les images
 qui servent d'aperçu dans le sélecteur de widgets).
 
+Il y a aussi une tuile « SOS Ancre » pour les réglages rapides (le volet tiré
+du haut de l'écran), utilisable même téléphone verrouillé. Elle ouvre le même
+compte à rebours. Réglages > Bouton SOS rapide propose de l'ajouter en un appui
+(Android 13 et plus).
+
 ## Développement
 
 ```bash

@@ -44,6 +44,18 @@
             android:launchMode="singleTask"
             android:taskAffinity="app.ancre.sos" />
 
+        <!-- Bouton SOS dans les réglages rapides (volet du haut). -->
+        <service
+            android:name=".service.SosTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_sos"
+            android:label="SOS Ancre"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Widgets de l'écran d'accueil. -->
         <receiver
             android:name=".widget.StatusWidgetReceiver"

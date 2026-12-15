@@ -48,6 +48,8 @@ import kotlinx.coroutines.delay
 class SosActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // S'affiche par-dessus l'écran de verrouillage : un SOS ne doit pas attendre le code.
+        if (android.os.Build.VERSION.SDK_INT >= 27) setShowWhenLocked(true)
         enableEdgeToEdge()
         Store.init(this)
         setContent { AncreTheme { SosScreen(onClose = { finish() }) } }

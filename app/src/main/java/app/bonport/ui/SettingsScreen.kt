@@ -222,6 +222,9 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
         }
 
         // ——— Widgets ———
+        SectionTitle("Bouton SOS rapide")
+        SosTileCard()
+
         SectionTitle("Widgets")
         WidgetsCard()
 
@@ -346,3 +349,39 @@ private fun WidgetsCard() {
     }
 }
 
+/** La tuile SOS des réglages rapides : explication et ajout en un appui (Android 13+). */
+@Composable
+private fun SosTileCard() {
+    val ctx = LocalContext.current
+    AncreCard(spacing = 10.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Ancre.RedBorder),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(androidx.compose.ui.res.painterResource(app.bonport.R.drawable.ic_tile_sos), null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text("SOS dans le volet du haut", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("Accessible partout, même téléphone verrouillé.", fontSize = 13.sp, color = Ancre.Muted)
+            }
+        }
+        Text(
+            "Tire le haut de l'écran vers le bas et touche « SOS » : un compte à rebours de 5 s démarre, " +
+                "que tu peux annuler.",
+            fontSize = 13.sp, color = Ancre.Muted,
+        )
+        if (app.bonport.service.SosTileService.canAskToAdd) {
+            Button(
+                onClick = { app.bonport.service.SosTileService.askToAdd(ctx) { Toast.makeText(ctx, it, Toast.LENGTH_LONG).show() } },
+                shape = Btn,
+                colors = ButtonDefaults.buttonColors(containerColor = Ancre.Ink, contentColor = Color.White),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) { Text("Ajouter aux réglages rapides", fontWeight = FontWeight.SemiBold) }
+        }
+        Text(
+            "À la main : tire deux fois le haut de l'écran, touche le crayon (« Modifier »), puis glisse « SOS Ancre » parmi les premières tuiles.",
+            fontSize = 12.sp, color = Ancre.Muted,
+        )
+    }
+}

@@ -3,6 +3,7 @@ package app.bonport
 import android.app.Application
 import app.bonport.data.Store
 import app.bonport.net.StatusWorker
+import app.bonport.service.SosTileService
 import app.bonport.widget.Widgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,10 @@ class BonPortApp : Application() {
         runCatching { StatusWorker.schedule(this) }
         // Les widgets se redessinent dès que l'état change (message reçu, batterie, SOS…).
         scope.launch {
-            Store.state.drop(1).debounce(500).collect { Widgets.refresh(this@BonPortApp) }
+            Store.state.drop(1).debounce(500).collect {
+                Widgets.refresh(this@BonPortApp)
+                SosTileService.refresh(this@BonPortApp)
+            }
         }
     }
 
