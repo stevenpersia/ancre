@@ -45,14 +45,14 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           ./gradlew assembleRelease --console=plain
-          cp app/build/outputs/apk/release/app-release.apk BonPort.apk
+          cp app/build/outputs/apk/release/app-release.apk Ancre.apk
 
       - name: Publication
         if: steps.key.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" BonPort.apk \
-            --title "Bon Port 1.0.${{ github.run_number }}" \
+          gh release create "v1.0.${{ github.run_number }}" Ancre.apk \
+            --title "Ancre 1.0.${{ github.run_number }}" \
             --notes "$(git log -1 --pretty=%B)" \
             --latest
