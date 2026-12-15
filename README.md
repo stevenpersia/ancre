@@ -1,0 +1,73 @@
+# ⚓ Bon Port
+
+Petite app Android pour un couple (ou une famille) : on se prévient
+automatiquement quand on est bien arrivé à bon port.
+
+- **Arrivées et départs** : « ✅ Arrivée : École », « 🚗 Départ : Travail »,
+  pour les lieux que vous définissez (maison, école, travail…). Les lieux sont
+  partagés entre vos téléphones, et chacun peut être pour tout le monde ou pour
+  une seule personne.
+- **Batterie** : alerte quand le téléphone de l'autre passe sous un seuil
+  (15 % par défaut), dernière alerte à 5 %, puis un message quand il est remis
+  en charge.
+- **« Où es-tu ? »** : demande la position de l'autre en un bouton (réponse
+  automatique ou à accepter, au choix).
+- **👍 Je suis bien arrivé·e** : un signe manuel, avec la position.
+- **🚨 SOS** : le téléphone de l'autre sonne fort, même en silencieux, avec la
+  position. Bouton « Tout va bien » pour annuler.
+- **Journal** de tout ce qui s'est passé.
+
+## Installer
+
+1. Sur le téléphone, ouvrir la dernière version dans
+   [Releases](../../releases/latest) et télécharger `BonPort.apk`
+   (ou recevoir le fichier par message et l'ouvrir).
+2. Android demande d'autoriser l'installation depuis cette source : accepter.
+   Si Play Protect affiche « Application inconnue », choisir
+   « Installer quand même ».
+3. Ouvrir Bon Port, entrer son prénom.
+   - Premier téléphone : **Créer notre foyer**. Un QR code s'affiche.
+   - Second téléphone : **Rejoindre : scanner le QR code**.
+4. Sur chaque téléphone : **Réglages > Autoriser** chaque ligne jusqu'à ce que
+   tout soit ✅ (notifications, localisation « Toujours autoriser », pas
+   d'économie de batterie…). Sans ça, Android finit par endormir l'app.
+5. **Lieux > Ajouter un lieu** (une seule fois : ils arrivent tout seuls sur
+   l'autre téléphone).
+6. **Réglages > Envoyer une notification de test** pour vérifier que tout passe.
+
+Pour mettre à jour : installer le nouvel APK par-dessus, les réglages sont
+gardés.
+
+## Comment ça marche
+
+- Les téléphones s'échangent des messages via [ntfy.sh](https://ntfy.sh), un
+  relais de notifications gratuit et sans compte. Chaque foyer a son canal
+  secret, et **tout est chiffré** (AES-256-GCM) avec une clé qui n'existe que
+  sur vos téléphones et dans le QR code d'invitation : le relais ne voit
+  passer que du charabia.
+- Les arrivées/départs utilisent le « geofencing » d'Android (services Google
+  Play), économe en batterie : le GPS n'est pas allumé en permanence.
+- Un service en arrière-plan garde la connexion au relais pour recevoir les
+  alertes tout de suite (d'où la notification discrète « Bon Port veille »,
+  masquable dans les réglages de notifications).
+- Les envois passent par une file d'attente (WorkManager) : sans réseau, ils
+  partent dès que le réseau revient.
+
+## Développement
+
+```bash
+./gradlew assembleDebug          # APK de debug
+./gradlew testDebugUnitTest      # tests (LIVE_NTFY=1 pour un aller-retour réel via ntfy.sh)
+```
+
+Chaque push sur `main` construit l'APK signé et le publie dans une Release
+(`.github/workflows/build.yml`). La signature utilise les secrets
+`BONPORT_KEYSTORE_B64` et `BONPORT_KEYSTORE_PASSWORD` : sans la même clé,
+Android refuse d'installer une mise à jour par-dessus l'app existante.
+
+Code : Kotlin + Jetpack Compose, `app/src/main/java/app/bonport/`
+- `data/` état, modèles, chiffrement, code d'invitation
+- `net/` relais ntfy, file d'envoi
+- `service/` service d'écoute, traitement des messages reçus
+- `geo/` lieux (geofencing) et position
+- `ui/` écrans
