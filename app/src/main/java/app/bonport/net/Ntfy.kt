@@ -23,7 +23,7 @@ object Ntfy {
     fun publish(h: Household, body: String): Boolean {
         val req = Request.Builder()
             .url("${h.server}/${h.topic}")
-            .header("User-Agent", "BonPort")
+            .header("User-Agent", "Ancre")
             .post(body.toRequestBody("text/plain".toMediaType()))
             .build()
         http.newCall(req).execute().use { return it.isSuccessful }
@@ -32,7 +32,7 @@ object Ntfy {
     fun stream(h: Household, sinceSeconds: Long): Call = streamHttp.newCall(
         Request.Builder()
             .url("${h.server}/${h.topic}/json?since=$sinceSeconds")
-            .header("User-Agent", "BonPort")
+            .header("User-Agent", "Ancre")
             .build()
     )
 }

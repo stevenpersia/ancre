@@ -39,6 +39,21 @@ object Fmt {
 
     fun time(at: Long): String = hm.format(Date(at))
 
+    /** Version courte pour les coins de cartes : « il y a 4 min », « il y a 3 h », « 12 déc. ». */
+    fun short(at: Long, now: Long = System.currentTimeMillis()): String {
+        if (at <= 0) return "jamais"
+        val min = (now - at) / 60_000
+        return when {
+            min < 1 -> "à l'instant"
+            min < 60 -> "il y a $min min"
+            min < 24 * 60 -> "il y a ${min / 60} h"
+            else -> SimpleDateFormat("d MMM", Locale.FRANCE).format(Date(at))
+        }
+    }
+
+    fun today(now: Long = System.currentTimeMillis()): String =
+        SimpleDateFormat("EEEE d MMMM", Locale.FRANCE).format(Date(now)).replaceFirstChar { it.uppercase() }
+
     fun dateTime(at: Long, now: Long = System.currentTimeMillis()): String =
         if (isToday(at, now)) hm.format(Date(at)) else dayHm.format(Date(at))
 

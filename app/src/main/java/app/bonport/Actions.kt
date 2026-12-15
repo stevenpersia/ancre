@@ -115,7 +115,7 @@ object Actions {
         val sos = Store.current.activeSos ?: return
         Notifier.event(
             ctx, Notifier.CH_INFO, Notifier.idFor(sos.from, "sos-seen"),
-            "🚨 SOS de ${sos.name} (${Fmt.time(sos.at)})", sos.label ?: "Ouvre Bon Port pour voir sa position",
+            "🚨 SOS de ${sos.name} (${Fmt.time(sos.at)})", sos.label ?: "Ouvre Ancre pour voir sa position",
             sos.lat, sos.lng, "SOS de ${sos.name}",
         )
     }

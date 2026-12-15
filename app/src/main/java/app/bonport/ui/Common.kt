@@ -66,7 +66,7 @@ enum class SetupStep { NOTIFICATIONS, LOCATION, BACKGROUND_LOCATION, BATTERY, UN
 
 data class SetupItem(val step: SetupStep, val title: String, val help: String, val ok: Boolean)
 
-/** Ce qu'il faut autoriser pour que Bon Port fonctionne en arrière-plan. */
+/** Ce qu'il faut autoriser pour qu'Ancre fonctionne en arrière-plan. */
 fun setupItems(ctx: Context): List<SetupItem> {
     val pm = ctx.getSystemService(PowerManager::class.java)
     val items = mutableListOf(
@@ -86,7 +86,7 @@ fun setupItems(ctx: Context): List<SetupItem> {
             Perms.background(ctx),
         ),
         SetupItem(
-            SetupStep.BATTERY, "Pas d'économie de batterie pour Bon Port",
+            SetupStep.BATTERY, "Pas d'économie de batterie pour Ancre",
             "Sinon Android coupe l'app en arrière-plan et les alertes arrivent en retard (ou jamais).",
             pm.isIgnoringBatteryOptimizations(ctx.packageName),
         ),

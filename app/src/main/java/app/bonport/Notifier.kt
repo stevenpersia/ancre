@@ -88,7 +88,7 @@ object Notifier {
     ) {
         val b = NotificationCompat.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_notif)
-            .setColor(0xFF1F5FAD.toInt())
+            .setColor(0xFFFF5E00.toInt())
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -123,7 +123,7 @@ object Notifier {
     fun serviceNotification(ctx: Context): Notification =
         NotificationCompat.Builder(ctx, CH_SERVICE)
             .setSmallIcon(R.drawable.ic_notif)
-            .setContentTitle("Bon Port veille")
+            .setContentTitle("Ancre veille")
             .setContentText("Prêt à recevoir les alertes du foyer")
             .setContentIntent(openApp(ctx))
             .setOngoing(true)

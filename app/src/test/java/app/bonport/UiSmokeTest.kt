@@ -72,20 +72,21 @@ class UiSmokeTest {
         receive(base.copy(type = MsgType.BATTERY, battery = 14, level = "low"))
         receive(base.copy(type = MsgType.LOCATION, battery = 14, lat = 48.851, lng = 2.351, acc = 12f, label = "à Maison", to = Store.current.myId))
         rule.onNodeWithText("Marie").assertIsDisplayed()
-        rule.onNodeWithText("✅ Arrivée : Maison", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("🪫 14 %", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("à Maison depuis", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("Batterie de Marie").assertExists()
+        rule.onNodeWithText("14 %").assertExists()
 
         // SOS reçu, puis annulé.
         receive(base.copy(type = MsgType.SOS, lat = 48.85, lng = 2.35, label = "à Maison"))
-        rule.onNodeWithText("🚨 SOS de Marie").assertIsDisplayed()
+        rule.onNodeWithText("SOS de Marie").assertIsDisplayed()
         rule.onNodeWithText("Couper le son").performClick()
         receive(base.copy(type = MsgType.SOS_END))
-        assertTrue(rule.onAllNodesWithText("🚨 SOS de Marie").fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodesWithText("SOS de Marie").fetchSemanticsNodes().isEmpty())
 
         // Mes propres actions.
         rule.onNodeWithText("Où es-tu ?").performClick()
-        rule.onNodeWithText("👍 Je suis bien arrivé·e").performScrollTo().performClick()
-        rule.onNodeWithText("🚨 SOS").performScrollTo().performClick()
+        rule.onNodeWithText("Je suis bien arrivé·e").performClick()
+        rule.onNodeWithText("SOS").performClick()
         rule.onNodeWithText("Envoyer le SOS").performClick()
         rule.waitForIdle()
         assertTrue(Store.current.mySosActive)

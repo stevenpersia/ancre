@@ -110,7 +110,7 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
             }
         }
         Text(
-            "Samsung, Xiaomi, Huawei… : vérifie aussi dans Paramètres > Batterie que Bon Port n'est pas « mise en veille » " +
+            "Samsung, Xiaomi, Huawei… : vérifie aussi dans Paramètres > Batterie qu'Ancre n'est pas « mise en veille » " +
                 "(sur Samsung : « Applis jamais en veille »).",
             style = MaterialTheme.typography.bodySmall,
         )
@@ -168,7 +168,7 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
 
         HorizontalDivider()
         Text(
-            "Bon Port ${BuildConfig.VERSION_NAME}. Les messages passent par le relais gratuit ${s.household?.server?.removePrefix("https://")}, " +
+            "Ancre ${BuildConfig.VERSION_NAME}. Les messages passent par le relais gratuit ${s.household?.server?.removePrefix("https://")}, " +
                 "chiffrés avec une clé que seuls vos téléphones connaissent.",
             style = MaterialTheme.typography.bodySmall,
         )

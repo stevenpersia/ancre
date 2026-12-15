@@ -26,6 +26,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import app.bonport.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -48,7 +59,7 @@ fun OnboardingScreen(s: AppState) {
     fun join(raw: String) {
         val h = PairCode.decode(raw)
         if (h == null) {
-            Toast.makeText(ctx, "Ce code n'est pas un code Bon Port valide", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Ce code n'est pas un code Ancre valide", Toast.LENGTH_LONG).show()
         } else {
             Actions.joinWith(ctx, h)
         }
@@ -63,7 +74,15 @@ fun OnboardingScreen(s: AppState) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Spacer(Modifier.height(24.dp))
-            Text("⚓ Bon Port", style = MaterialTheme.typography.headlineLarge)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(
+                    Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(Ancre.Orange),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(R.drawable.ic_notif), null, tint = Color.White, modifier = Modifier.size(34.dp))
+                }
+                Text("Ancre", style = MaterialTheme.typography.headlineLarge)
+            }
             Text(
                 "Pour se prévenir l'un l'autre quand on arrive à la maison, à l'école ou au travail, " +
                     "quand la batterie va lâcher, et en cas de souci.",

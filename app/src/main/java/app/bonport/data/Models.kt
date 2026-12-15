@@ -46,6 +46,11 @@ data class MemberState(
     val accuracy: Float? = null,
     val locationAt: Long = 0,
     val locationLabel: String? = null,
+    // Trajet : dernier lieu quitté → dernier lieu atteint
+    val fromPlace: String? = null,
+    val fromAt: Long = 0,
+    val toPlace: String? = null,
+    val toAt: Long = 0,
 )
 
 @Serializable

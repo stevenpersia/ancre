@@ -16,7 +16,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.bonport"
+        applicationId = "app.ancre"
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber

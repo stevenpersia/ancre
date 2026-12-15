@@ -1,6 +1,6 @@
-# ⚓ Bon Port
+# Ancre
 
-Petite app Android pour un couple (ou une famille) : on se prévient
+Petite app Android (icône orange fluo, en tête de la liste des applis) pour un couple (ou une famille) : on se prévient
 automatiquement quand on est bien arrivé à bon port.
 
 - **Arrivées et départs** : « ✅ Arrivée : École », « 🚗 Départ : Travail »,
@@ -19,13 +19,12 @@ automatiquement quand on est bien arrivé à bon port.
 
 ## Installer
 
-1. Sur le téléphone, ouvrir la dernière version dans
-   [Releases](../../releases/latest) et télécharger `BonPort.apk`
-   (ou recevoir le fichier par message et l'ouvrir).
+1. Ouvrir sur le téléphone le fichier `Ancre.apk` reçu (par Claude, par
+   message ou depuis les [Releases](../../releases/latest)).
 2. Android demande d'autoriser l'installation depuis cette source : accepter.
    Si Play Protect affiche « Application inconnue », choisir
    « Installer quand même ».
-3. Ouvrir Bon Port, entrer son prénom.
+3. Ouvrir Ancre, entrer son prénom.
    - Premier téléphone : **Créer notre foyer**. Un QR code s'affiche.
    - Second téléphone : **Rejoindre : scanner le QR code**.
 4. Sur chaque téléphone : **Réglages > Autoriser** chaque ligne jusqu'à ce que
@@ -48,7 +47,7 @@ gardés.
 - Les arrivées/départs utilisent le « geofencing » d'Android (services Google
   Play), économe en batterie : le GPS n'est pas allumé en permanence.
 - Un service en arrière-plan garde la connexion au relais pour recevoir les
-  alertes tout de suite (d'où la notification discrète « Bon Port veille »,
+  alertes tout de suite (d'où la notification discrète « Ancre veille »,
   masquable dans les réglages de notifications).
 - Les envois passent par une file d'attente (WorkManager) : sans réseau, ils
   partent dès que le réseau revient.
@@ -60,10 +59,15 @@ gardés.
 ./gradlew testDebugUnitTest      # tests : chiffrement, parcours des écrans (Robolectric) ; LIVE_NTFY=1 pour un aller-retour réel via ntfy.sh
 ```
 
-Chaque push sur `main` construit l'APK signé et le publie dans une Release
-(`.github/workflows/build.yml`). La signature utilise les secrets
-`BONPORT_KEYSTORE_B64` et `BONPORT_KEYSTORE_PASSWORD` : sans la même clé,
-Android refuse d'installer une mise à jour par-dessus l'app existante.
+Chaque push sur `main` lance les tests (`.github/workflows/build.yml`). Si
+les secrets `BONPORT_KEYSTORE_B64` et `BONPORT_KEYSTORE_PASSWORD` sont
+définis, l'Action construit aussi l'APK signé et le publie dans une Release.
+Sans eux, l'APK est construit et signé à la main avec la clé gardée hors du
+dépôt : sans la même clé, Android refuse d'installer une mise à jour
+par-dessus l'app existante.
+
+Police des titres : Space Grotesk (SIL Open Font License), dans
+`app/src/main/res/font/`.
 
 Code : Kotlin + Jetpack Compose, `app/src/main/java/app/bonport/`
 - `data/` état, modèles, chiffrement, code d'invitation

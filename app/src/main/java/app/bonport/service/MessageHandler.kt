@@ -45,7 +45,7 @@ object MessageHandler {
             MsgType.HELLO -> {
                 if (!known) {
                     Store.log(m.name, "👋 a rejoint le foyer", m.at)
-                    Notifier.event(ctx, Notifier.CH_INFO, notifId("hello"), "Bon Port", "👋 ${m.name} a rejoint votre foyer")
+                    Notifier.event(ctx, Notifier.CH_INFO, notifId("hello"), "Ancre", "👋 ${m.name} a rejoint votre foyer")
                 }
                 // On se présente et on lui transmet les lieux.
                 Actions.broadcastPlaces(ctx)
@@ -62,7 +62,12 @@ object MessageHandler {
 
             MsgType.GEO -> {
                 val text = if (m.transition == "enter") "✅ Arrivée : ${m.placeName}" else "🚗 Départ : ${m.placeName}"
-                updateMember(m) { it.copy(lastEvent = text, lastEventAt = m.at) }
+                updateMember(m) {
+                    if (m.at < maxOf(it.fromAt, it.toAt)) return@updateMember it
+                    val moved = if (m.transition == "enter") it.copy(toPlace = m.placeName, toAt = m.at)
+                    else it.copy(fromPlace = m.placeName, fromAt = m.at, toPlace = null, toAt = 0)
+                    moved.copy(lastEvent = text, lastEventAt = m.at)
+                }
                 Store.log(m.name, text, m.at)
                 Notifier.event(
                     ctx, Notifier.CH_PLACES, notifId("geo"), m.name,
@@ -97,7 +102,7 @@ object MessageHandler {
                 if (Store.current.settings.autoShareLocation) {
                     Actions.shareLocation(ctx, m.from)
                     Store.log(m.name, "📍 a demandé ta position (envoyée)", m.at)
-                    Notifier.event(ctx, Notifier.CH_INFO, notifId("locate"), "Bon Port", "📍 ${m.name} a demandé où tu es : position envoyée")
+                    Notifier.event(ctx, Notifier.CH_INFO, notifId("locate"), "Ancre", "📍 ${m.name} a demandé où tu es : position envoyée")
                 } else {
                     Store.log(m.name, "📍 a demandé ta position", m.at)
                     Notifier.event(
