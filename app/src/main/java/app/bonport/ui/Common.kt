@@ -62,9 +62,9 @@ fun QrCode(text: String, size: Dp) {
     Image(bmp, "QR code d'invitation", Modifier.size(size), filterQuality = FilterQuality.None)
 }
 
-enum class SetupStep { NOTIFICATIONS, LOCATION, BACKGROUND_LOCATION, BATTERY, UNUSED_APP }
+enum class SetupStep { NOTIFICATIONS, LOCATION, BACKGROUND_LOCATION, BATTERY, UNUSED_APP, SOS_DND }
 
-data class SetupItem(val step: SetupStep, val title: String, val help: String, val ok: Boolean)
+data class SetupItem(val step: SetupStep, val title: String, val help: String, val ok: Boolean, val optional: Boolean = false)
 
 /** Ce qu'il faut autoriser pour qu'Ancre fonctionne en arrière-plan. */
 fun setupItems(ctx: Context): List<SetupItem> {
@@ -98,8 +98,21 @@ fun setupItems(ctx: Context): List<SetupItem> {
             ctx.packageManager.isAutoRevokeWhitelisted,
         )
     }
+    val sosChannel = ctx.getSystemService(android.app.NotificationManager::class.java).getNotificationChannel(app.bonport.Notifier.CH_SOS)
+    items += SetupItem(
+        SetupStep.SOS_DND, "SOS même en « Ne pas déranger » (conseillé)",
+        "Le SOS sonne déjà en mode silencieux. Pour qu'il passe aussi quand « Ne pas déranger » est activé, " +
+            "active « Ignorer Ne pas déranger » (ou « Passer outre ») dans l'écran qui s'ouvre.",
+        sosChannel?.canBypassDnd() == true,
+        optional = true,
+    )
     return items
 }
+
+fun sosChannelIntent(ctx: Context): Intent =
+    Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+        .putExtra(Settings.EXTRA_CHANNEL_ID, app.bonport.Notifier.CH_SOS)
 
 fun batteryOptimizationIntent(ctx: Context): Intent =
     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))

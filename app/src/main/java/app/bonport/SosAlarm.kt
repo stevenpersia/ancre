@@ -2,6 +2,7 @@ package app.bonport
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
@@ -15,12 +16,21 @@ import android.os.VibratorManager
 object SosAlarm {
     private var ringtone: Ringtone? = null
     private var vibrator: Vibrator? = null
+    private var audio: AudioManager? = null
+    private var previousVolume: Int? = null
     private val handler = Handler(Looper.getMainLooper())
     private val autoStop = Runnable { stop() }
 
     @Synchronized
     fun start(ctx: Context) {
         stop()
+        // Volume « alarme » au maximum le temps du SOS (le mode silencieux ne coupe pas ce canal).
+        audio = (ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager).also { am ->
+            runCatching {
+                previousVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
+                am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+            }
+        }
         val uri = RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
         ringtone = RingtoneManager.getRingtone(ctx, uri)?.apply {
@@ -48,5 +58,7 @@ object SosAlarm {
         ringtone = null
         vibrator?.cancel()
         vibrator = null
+        previousVolume?.let { v -> runCatching { audio?.setStreamVolume(AudioManager.STREAM_ALARM, v, 0) } }
+        previousVolume = null
     }
 }

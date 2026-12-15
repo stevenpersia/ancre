@@ -87,6 +87,7 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
                     else backgroundLauncher.launch(backgroundLocationPermission)
                 SetupStep.BATTERY -> ctx.startActivity(batteryOptimizationIntent(ctx))
                 SetupStep.UNUSED_APP -> ctx.startActivity(unusedAppIntent(ctx))
+                SetupStep.SOS_DND -> ctx.startActivity(sosChannelIntent(ctx))
             }
         } catch (_: Exception) {
             runCatching { ctx.startActivity(appSettingsIntent(ctx)) }

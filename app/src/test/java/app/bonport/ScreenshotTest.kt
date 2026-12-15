@@ -55,4 +55,38 @@ class ScreenshotTest {
         File(out!!).mkdirs()
         File(out, "home.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test
+    fun journal() {
+        val out = System.getenv("SHOTS")
+        assumeTrue(out != null)
+        WorkManagerTestInitHelper.initializeTestWorkManager(ApplicationProvider.getApplicationContext())
+        val now = System.currentTimeMillis()
+        val m = 60_000L
+        val log = listOf(
+            app.bonport.data.LogEntry(now - 4 * m, "Marie", "✅ Arrivée : École"),
+            app.bonport.data.LogEntry(now - 23 * m, "Marie", "🚗 Départ : Maison"),
+            app.bonport.data.LogEntry(now - 30 * m, "Toi", "🚗 Départ : Maison (envoyé)"),
+            app.bonport.data.LogEntry(now - 55 * m, "Marie", "🔋 Batterie faible : 14 %"),
+            app.bonport.data.LogEntry(now - 70 * m, "Marie", "📍 a demandé ta position (envoyée)"),
+            app.bonport.data.LogEntry(now - 26 * 60 * m, "Toi", "👍 « Bien arrivé·e » envoyé"),
+            app.bonport.data.LogEntry(now - 27 * 60 * m, "Marie", "🔌 Téléphone en charge (12 %)"),
+            app.bonport.data.LogEntry(now - 28 * 60 * m, "Marie", "🚨 SOS"),
+            app.bonport.data.LogEntry(now - 28 * 60 * m + 5 * m, "Marie", "✅ SOS annulé : tout va bien"),
+        )
+        Store.update { it.copy(myName = "Steven", log = log.sortedByDescending { e -> e.at }) }
+        rule.setContent {
+            AncreTheme {
+                androidx.compose.material3.Surface(color = app.bonport.ui.Ancre.Cream) {
+                    app.bonport.ui.JournalScreen(Store.current, androidx.compose.ui.Modifier)
+                }
+            }
+        }
+        rule.waitForIdle()
+        val view = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bmp))
+        File(out!!).mkdirs()
+        File(out, "journal.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

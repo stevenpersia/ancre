@@ -63,7 +63,7 @@ fun HomeScreen(s: AppState, modifier: Modifier, openSettings: () -> Unit, openPl
     val now = rememberNow()
     val tick = rememberResumeTick()
     val connected by Runtime.connected.collectAsStateWithLifecycle()
-    val missing = remember(tick) { setupItems(ctx).count { !it.ok } }
+    val missing = remember(tick) { setupItems(ctx).count { !it.ok && !it.optional } }
     var confirmSos by remember { mutableStateOf(false) }
     val (myLevel, myCharging) = remember(now, tick) { Battery.read(ctx) }
     val others = s.others

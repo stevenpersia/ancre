@@ -102,7 +102,7 @@ class UiSmokeTest {
 
         // Journal
         rule.onNodeWithText("Journal").performClick()
-        assertTrue(rule.onAllNodesWithText("✅ SOS annulé").fetchSemanticsNodes().isNotEmpty())
+        assertTrue(rule.onAllNodesWithText("SOS annulé").fetchSemanticsNodes().isNotEmpty())
         assertTrue(Store.current.log.any { it.who == "Marie" && it.text == "🔋 Batterie faible : 14 %" })
 
         // Réglages
