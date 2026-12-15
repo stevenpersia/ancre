@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_status">Ancre · Statut</string>
+    <string name="w_status_desc">Où est l\'autre, depuis quand, son trajet et sa batterie.</string>
+    <string name="w_actions">Ancre · Actions rapides</string>
+    <string name="w_actions_desc">« Je suis bien arrivé·e » et SOS sans ouvrir l\'app.</string>
+    <string name="w_duo">Ancre · Nous deux</string>
+    <string name="w_duo_desc">Vous deux d\'un coup d\'œil, avec le bouton « Bien arrivé·e ».</string>
+    <string name="w_sos">Ancre · SOS</string>
+    <string name="w_sos_desc">Un bouton SOS, avec 5 secondes pour annuler.</string>
+    <string name="w_mini">Ancre · Mini</string>
+    <string name="w_mini_desc">Juste le lieu, l\'heure et la batterie.</string>
+    <string name="w_big">Ancre · En grand</string>
+    <string name="w_big_desc">Le lieu en gros, en orange fluo. Passe au rouge en cas d\'alerte.</string>
+</resources>

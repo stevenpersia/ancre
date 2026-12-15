@@ -80,18 +80,21 @@ object Actions {
     }
 
     fun arrived(ctx: Context) {
-        BonPortApp.scope.launch {
-            val loc = LocationHelper.current(ctx)
-            val label = loc?.let { Places.describe(it.latitude, it.longitude, Store.current.places) }
-            Sender.send(
-                ctx,
-                Sender.base(ctx, MsgType.ARRIVED).copy(lat = loc?.latitude, lng = loc?.longitude, acc = loc?.accuracy, label = label),
-                urgent = true,
-            )
-            val now = System.currentTimeMillis()
-            Store.update { it.copy(myLastEvent = "👍 Bien arrivé·e" + (label?.let { l -> " ($l)" } ?: ""), myLastEventAt = now) }
-            Store.log("Toi", "👍 « Bien arrivé·e » envoyé")
-        }
+        BonPortApp.scope.launch { arrivedNow(ctx) }
+    }
+
+    /** Version qui attend la fin (pour les widgets, dont le travail doit finir avant de rendre la main). */
+    suspend fun arrivedNow(ctx: Context) {
+        val loc = LocationHelper.current(ctx)
+        val label = loc?.let { Places.describe(it.latitude, it.longitude, Store.current.places) }
+        Sender.send(
+            ctx,
+            Sender.base(ctx, MsgType.ARRIVED).copy(lat = loc?.latitude, lng = loc?.longitude, acc = loc?.accuracy, label = label),
+            urgent = true,
+        )
+        val now = System.currentTimeMillis()
+        Store.update { it.copy(myLastEvent = "👍 Bien arrivé·e" + (label?.let { l -> " ($l)" } ?: ""), myLastEventAt = now) }
+        Store.log("Toi", "👍 « Bien arrivé·e » envoyé")
     }
 
     fun sendSos(ctx: Context) {

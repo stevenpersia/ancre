@@ -36,6 +36,87 @@
             </intent-filter>
         </activity>
 
+        <!-- Compte à rebours du SOS, ouvert depuis les widgets. -->
+        <activity
+            android:name=".ui.SosActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="app.ancre.sos" />
+
+        <!-- Widgets de l'écran d'accueil. -->
+        <receiver
+            android:name=".widget.StatusWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_status">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_status" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ActionsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_actions">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_actions" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DuoWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_duo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_duo" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.SosWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_sos">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_sos" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MiniWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_mini">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mini" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.BigWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_big">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_big" />
+        </receiver>
+
         <!-- Connexion permanente au relais ntfy pour recevoir les alertes de l'autre. -->
         <service
             android:name=".service.LinkService"

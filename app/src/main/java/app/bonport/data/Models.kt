@@ -92,9 +92,24 @@ data class AppState(
     val myLastEventAt: Long = 0,
     val activeSos: ActiveSos? = null,
     val mySosActive: Boolean = false,
+    // Mon propre trajet (d'après mes entrées / sorties de lieux)
+    val myFromPlace: String? = null,
+    val myFromAt: Long = 0,
+    val myToPlace: String? = null,
+    val myToAt: Long = 0,
 ) {
     val others: List<MemberState> get() = members.values.filter { it.id != myId }.sortedBy { it.name }
+
+    /** Moi, vu comme un membre (pour afficher mon trajet comme celui de l'autre). */
+    val me: MemberState
+        get() = MemberState(
+            id = myId, name = myName, lastEvent = myLastEvent, lastEventAt = myLastEventAt,
+            fromPlace = myFromPlace, fromAt = myFromAt, toPlace = myToPlace, toAt = myToAt,
+        )
 }
+
+/** Où en est un membre : arrivé quelque part, parti de quelque part, ou on ne sait pas. */
+val MemberState.arrived: Boolean get() = toPlace != null && toAt >= fromAt
 
 /** Message échangé entre les téléphones (chiffré avant de partir sur ntfy). */
 @Serializable

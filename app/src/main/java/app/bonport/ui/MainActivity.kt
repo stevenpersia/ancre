@@ -72,7 +72,7 @@ fun MainScaffold(s: AppState) {
         val m = Modifier.padding(padding)
         when (tab) {
             0 -> HomeScreen(s, m, openSettings = { tab = 3 }, openPlaces = { tab = 1 })
-            1 -> PlacesScreen(s, m)
+            1 -> PlacesScreen(s, m, openSettings = { tab = 3 })
             2 -> JournalScreen(s, m)
             else -> SettingsScreen(s, m)
         }

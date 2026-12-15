@@ -82,7 +82,10 @@ class GeofenceReceiver : BroadcastReceiver() {
                 it.copy(
                     lastGeoEvents = it.lastGeoEvents + (key to now),
                     myLastEvent = text, myLastEventAt = now,
-                )
+                ).let { st ->
+                    if (enter) st.copy(myToPlace = place.name, myToAt = now)
+                    else st.copy(myFromPlace = place.name, myFromAt = now, myToPlace = null, myToAt = 0)
+                }
             }
             if (if (enter) !place.notifyEnter else !place.notifyExit) continue
             val loc = event.triggeringLocation

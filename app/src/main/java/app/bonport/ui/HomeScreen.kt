@@ -53,6 +53,7 @@ import app.bonport.data.AppState
 import app.bonport.data.MemberState
 import app.bonport.data.PairCode
 import app.bonport.data.Runtime
+import app.bonport.data.arrived
 
 private val Btn = RoundedCornerShape(14.dp)
 private val BigBtn = RoundedCornerShape(18.dp)
@@ -236,7 +237,7 @@ private fun TileCard(t: Tile, modifier: Modifier) {
 @Composable
 private fun PartnerCard(m: MemberState, now: Long, onLocate: () -> Unit) {
     val ctx = LocalContext.current
-    val arrived = m.toPlace != null && m.toAt >= m.fromAt
+    val arrived = m.arrived
     val subtitle = when {
         arrived -> "à ${m.toPlace} depuis ${Fmt.time(m.toAt)}"
         m.fromPlace != null -> "a quitté ${m.fromPlace} à ${Fmt.time(m.fromAt)}"

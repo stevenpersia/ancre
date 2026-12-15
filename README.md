@@ -52,6 +52,17 @@ gardés.
 - Les envois passent par une file d'attente (WorkManager) : sans réseau, ils
   partent dès que le réseau revient.
 
+## Widgets
+
+Six widgets pour l'écran d'accueil (appui long sur le fond d'écran > Widgets >
+Ancre, ou Réglages > Widgets > « Ajouter ») : Statut (4×2), Actions rapides
+(4×1), Nous deux (4×2), Bouton SOS (1×1), Mini (2×1) et En grand (2×2). Ils se
+redessinent dès qu'un message arrive et passent au rouge en cas de SOS ou de
+batterie presque vide. Le bouton SOS d'un widget ouvre un compte à rebours de
+5 secondes, annulable. Ils sont faits avec Jetpack Glance ; le test
+`WidgetShotTest` les dessine (avec `SHOTS=dossier`, il enregistre les images
+qui servent d'aperçu dans le sélecteur de widgets).
+
 ## Développement
 
 ```bash

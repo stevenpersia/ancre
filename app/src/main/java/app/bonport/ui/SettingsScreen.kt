@@ -3,56 +3,79 @@
 package app.bonport.ui
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bonport.Actions
 import app.bonport.BuildConfig
+import app.bonport.Fmt
 import app.bonport.data.AppState
 import app.bonport.data.PairCode
 import app.bonport.data.Runtime
 import app.bonport.data.Store
 import app.bonport.geo.Geofences
 import app.bonport.geo.Perms
+import app.bonport.widget.Widgets
+
+private val Btn = RoundedCornerShape(14.dp)
 
 @Composable
 fun SettingsScreen(s: AppState, modifier: Modifier) {
     val ctx = LocalContext.current
+    val now = rememberNow()
     val tick = rememberResumeTick()
-    var refresh by remember { mutableStateOf(0) }
+    var refresh by remember { mutableIntStateOf(0) }
     val items = remember(tick, refresh) { setupItems(ctx) }
     val connected by Runtime.connected.collectAsStateWithLifecycle()
     val geofences by Runtime.geofencesActive.collectAsStateWithLifecycle()
@@ -94,85 +117,128 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
         }
     }
 
+    val missing = items.count { !it.ok && !it.optional }
+    val chip = FilterChipDefaults.filterChipColors(selectedContainerColor = Ancre.Orange, selectedLabelColor = Ancre.Ink, containerColor = Color.White)
+
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Pour que tout marche en arrière-plan", style = MaterialTheme.typography.titleMedium)
-        items.forEach { item ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text((if (item.ok) "✅ " else "⚠️ ") + item.title, style = MaterialTheme.typography.titleSmall)
-                    if (!item.ok) {
-                        Text(item.help, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { fix(item.step) }) { Text("Autoriser") }
-                    }
-                }
+        // ——— Résumé ———
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                .background(if (missing == 0) Ancre.Orange else Color(0xFFFFF0D6)).padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            IconBadge(
+                if (missing == 0) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                Color.White, Ancre.OrangeText,
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (missing == 0) "Tout est prêt" else "$missing réglage${if (missing > 1) "s" else ""} à faire",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    listOf(
+                        if (connected) "relié au relais" else "relais : reconnexion…",
+                        when (geofences) {
+                            true -> "lieux surveillés"
+                            false -> "lieux non surveillés"
+                            null -> "aucun lieu à surveiller"
+                        },
+                    ).joinToString(" · ").replaceFirstChar { it.uppercase() },
+                    fontSize = 13.sp, color = Ancre.Ink,
+                )
+            }
+        }
+
+        // ——— Autorisations ———
+        SectionTitle("Pour que tout marche en arrière-plan")
+        AncreCard(spacing = 0.dp, padding = 6.dp) {
+            items.forEachIndexed { i, item ->
+                if (i > 0) HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = Ancre.Line)
+                SetupRow(item) { fix(item.step) }
             }
         }
         Text(
             "Samsung, Xiaomi, Huawei… : vérifie aussi dans Paramètres > Batterie qu'Ancre n'est pas « mise en veille » " +
                 "(sur Samsung : « Applis jamais en veille »).",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Text(
-            (if (connected) "🟢 Relié au foyer" else "🟠 Pas encore relié au relais") +
-                when (geofences) {
-                    true -> " · 📍 surveillance des lieux active"
-                    false -> " · ⚠️ lieux non surveillés (autorisations ?)"
-                    null -> ""
-                },
-            style = MaterialTheme.typography.bodySmall,
+            fontSize = 12.sp, color = Ancre.Muted, modifier = Modifier.padding(horizontal = 4.dp),
         )
 
-        HorizontalDivider()
-        Text("Moi", style = MaterialTheme.typography.titleMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Mon prénom") }, singleLine = true, modifier = Modifier.weight(1f))
-            TextButton(onClick = { Actions.rename(ctx, name) }, enabled = name.isNotBlank() && name.trim() != s.myName) { Text("OK") }
-        }
-
-        Text("Prévenir l'autre quand ma batterie descend sous :", style = MaterialTheme.typography.bodyMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(10, 15, 20, 30).forEach { t ->
-                FilterChip(
-                    selected = s.settings.batteryThreshold == t,
-                    onClick = { Store.update { it.copy(settings = it.settings.copy(batteryThreshold = t), batteryLowSent = false) } },
-                    label = { Text("$t %") },
+        // ——— Moi ———
+        SectionTitle("Moi")
+        AncreCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it }, label = { Text("Mon prénom") }, singleLine = true,
+                    shape = Btn, modifier = Modifier.weight(1f),
                 )
+                Button(
+                    onClick = { Actions.rename(ctx, name) }, enabled = name.isNotBlank() && name.trim() != s.myName,
+                    shape = Btn, colors = ButtonDefaults.buttonColors(containerColor = Ancre.Ink, contentColor = Color.White),
+                ) { Text("OK") }
             }
+            HorizontalDivider(color = Ancre.Line)
+            Text("Prévenir l'autre quand ma batterie descend sous", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(10, 15, 20, 30).forEach { t ->
+                    FilterChip(
+                        selected = s.settings.batteryThreshold == t,
+                        onClick = { Store.update { it.copy(settings = it.settings.copy(batteryThreshold = t), batteryLowSent = false) } },
+                        label = { Text("$t %") },
+                        colors = chip,
+                    )
+                }
+            }
+            Text("Puis une dernière alerte à 5 %, et un message quand le téléphone est remis en charge.", fontSize = 13.sp, color = Ancre.Muted)
+            HorizontalDivider(color = Ancre.Line)
+            SwitchRow(
+                "Répondre tout seul à « Où es-tu ? »",
+                "Sinon, tu reçois une notification pour accepter.",
+                s.settings.autoShareLocation,
+            ) { v -> Store.update { it.copy(settings = it.settings.copy(autoShareLocation = v)) } }
         }
-        Text("(et une dernière alerte à 5 %, puis un message quand le téléphone est remis en charge)", style = MaterialTheme.typography.bodySmall)
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Répondre tout seul à « Où es-tu ? »")
-                Text("Sinon, tu reçois une notification pour accepter.", style = MaterialTheme.typography.bodySmall)
+        // ——— Foyer ———
+        SectionTitle("Notre foyer")
+        AncreCard {
+            MemberRow(s.myName.ifBlank { "Moi" }, "toi, sur ce téléphone", Ancre.OrangeSoft, Ancre.OrangeText)
+            s.others.forEach { m ->
+                MemberRow(m.name, "dernières nouvelles ${Fmt.ago(m.lastSeenAt, now)}", Ancre.Orange, Ancre.Ink)
             }
-            Switch(
-                checked = s.settings.autoShareLocation,
-                onCheckedChange = { v -> Store.update { it.copy(settings = it.settings.copy(autoShareLocation = v)) } },
+            if (s.others.isEmpty()) Text("Ton/ta partenaire n'a pas encore rejoint le foyer.", fontSize = 13.sp, color = Ancre.Muted)
+            HorizontalDivider(color = Ancre.Line)
+            OutlinedButton(
+                onClick = { showInvite = true }, shape = Btn, border = BorderStroke(1.5.dp, Ancre.Line),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) { Text("Afficher le QR code d'invitation", color = Ancre.Ink) }
+            OutlinedButton(
+                onClick = { Actions.test(ctx); Toast.makeText(ctx, "Test envoyé : l'autre téléphone doit sonner", Toast.LENGTH_LONG).show() },
+                shape = Btn, border = BorderStroke(1.5.dp, Ancre.Line),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) { Text("Envoyer une notification de test", color = Ancre.Ink) }
+        }
+
+        // ——— Widgets ———
+        SectionTitle("Widgets")
+        WidgetsCard()
+
+        // ——— À propos ———
+        SectionTitle("À propos")
+        AncreCard(spacing = 8.dp) {
+            Text("Ancre ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.SemiBold)
+            Text(
+                "Les messages passent par le relais gratuit ${s.household?.server?.removePrefix("https://")}, " +
+                    "chiffrés avec une clé que seuls vos téléphones connaissent : le relais ne peut rien lire.",
+                fontSize = 13.sp, color = Ancre.Muted,
             )
         }
 
-        HorizontalDivider()
-        Text("Foyer", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Membres : " + (listOf(s.myName) + s.others.map { it.name }).joinToString(", "),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        OutlinedButton(onClick = { Actions.test(ctx); Toast.makeText(ctx, "Test envoyé : l'autre téléphone doit sonner", Toast.LENGTH_LONG).show() }, modifier = Modifier.fillMaxWidth()) {
-            Text("🔔 Envoyer une notification de test")
+        TextButton(onClick = { confirmLeave = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Quitter le foyer", color = Ancre.Red, fontWeight = FontWeight.SemiBold)
         }
-        OutlinedButton(onClick = { showInvite = true }, modifier = Modifier.fillMaxWidth()) { Text("Afficher le QR code d'invitation") }
-        OutlinedButton(onClick = { confirmLeave = true }, modifier = Modifier.fillMaxWidth()) { Text("Quitter le foyer") }
-
-        HorizontalDivider()
-        Text(
-            "Ancre ${BuildConfig.VERSION_NAME}. Les messages passent par le relais gratuit ${s.household?.server?.removePrefix("https://")}, " +
-                "chiffrés avec une clé que seuls vos téléphones connaissent.",
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 
     if (showInvite) {
@@ -204,8 +270,79 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
             onDismissRequest = { confirmLeave = false },
             title = { Text("Quitter le foyer ?") },
             text = { Text("Vous ne recevrez plus les alertes l'un de l'autre. Il faudra rescanner un QR code pour revenir.") },
-            confirmButton = { Button(onClick = { confirmLeave = false; Actions.leave(ctx) }) { Text("Quitter") } },
+            confirmButton = {
+                Button(
+                    onClick = { confirmLeave = false; Actions.leave(ctx) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Ancre.RedBorder, contentColor = Color.White),
+                ) { Text("Quitter") }
+            },
             dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Annuler") } },
         )
     }
 }
+
+@Composable
+private fun SetupRow(item: SetupItem, onFix: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val color = when {
+            item.ok -> Ancre.OrangeText
+            item.optional -> Ancre.Muted
+            else -> Ancre.Red
+        }
+        Icon(if (item.ok) Icons.Filled.CheckCircle else Icons.Filled.Warning, null, tint = color, modifier = Modifier.padding(top = 2.dp).size(22.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(item.title.removeSuffix(" (conseillé)"), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            if (item.optional && !item.ok) Pill("Conseillé", Ancre.OrangeSoft, Ancre.Ink)
+            if (!item.ok) {
+                Text(item.help, fontSize = 13.sp, color = Ancre.Muted)
+                Button(
+                    onClick = onFix, shape = Btn,
+                    colors = ButtonDefaults.buttonColors(containerColor = if (item.optional) Ancre.Ink else Ancre.Orange, contentColor = if (item.optional) Color.White else Ancre.Ink),
+                    contentPadding = PaddingValues(horizontal = 18.dp),
+                ) { Text(if (item.optional) "Régler" else "Autoriser", fontWeight = FontWeight.SemiBold) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MemberRow(name: String, sub: String, bg: Color, fg: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Initial(name, bg, fg, 40.dp)
+        Column(Modifier.weight(1f)) {
+            Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(sub, fontSize = 13.sp, color = Ancre.Muted)
+        }
+    }
+}
+
+/** Liste des widgets, avec un bouton pour les poser directement sur l'écran d'accueil. */
+@Composable
+private fun WidgetsCard() {
+    val ctx = LocalContext.current
+    val manager = remember { AppWidgetManager.getInstance(ctx) }
+    val canPin = remember { runCatching { manager.isRequestPinAppWidgetSupported }.getOrDefault(false) }
+    AncreCard(spacing = 10.dp) {
+        Text(
+            if (canPin) "Touche « Ajouter » pour poser un widget sur ton écran d'accueil."
+            else "Appui long sur le fond d'écran > Widgets > Ancre, puis glisse celui que tu veux.",
+            fontSize = 13.sp, color = Ancre.Muted,
+        )
+        Widgets.all.forEach { w ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier.size(width = 40.dp, height = 28.dp).clip(RoundedCornerShape(8.dp)).background(Ancre.OrangeSoft),
+                    contentAlignment = Alignment.Center,
+                ) { Text(w.size, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Ancre.OrangeText) }
+                Text(w.title, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                if (canPin) {
+                    TextButton(onClick = {
+                        val ok = runCatching { manager.requestPinAppWidget(ComponentName(ctx, w.receiver), null, null) }.getOrDefault(false)
+                        if (!ok) Toast.makeText(ctx, "Ton téléphone ne le permet pas : passe par le fond d'écran > Widgets", Toast.LENGTH_LONG).show()
+                    }) { Text("Ajouter", color = Ancre.OrangeText, fontWeight = FontWeight.SemiBold) }
+                }
+            }
+        }
+    }
+}
+
