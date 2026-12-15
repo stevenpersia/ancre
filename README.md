@@ -57,7 +57,7 @@ gardés.
 
 ```bash
 ./gradlew assembleDebug          # APK de debug
-./gradlew testDebugUnitTest      # tests (LIVE_NTFY=1 pour un aller-retour réel via ntfy.sh)
+./gradlew testDebugUnitTest      # tests : chiffrement, parcours des écrans (Robolectric) ; LIVE_NTFY=1 pour un aller-retour réel via ntfy.sh
 ```
 
 Chaque push sur `main` construit l'APK signé et le publie dans une Release

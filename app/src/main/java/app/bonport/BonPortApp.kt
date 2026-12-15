@@ -12,7 +12,8 @@ class BonPortApp : Application() {
         super.onCreate()
         Store.init(this)
         Notifier.createChannels(this)
-        StatusWorker.schedule(this)
+        // WorkManager est prêt ici en vrai (App Startup) ; pas forcément en test.
+        runCatching { StatusWorker.schedule(this) }
     }
 
     companion object {
