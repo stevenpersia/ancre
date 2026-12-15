@@ -102,6 +102,8 @@ fun HomeScreen(s: AppState, modifier: Modifier, openSettings: () -> Unit, openPl
                 }
             }
 
+            UpdateBanner(s)
+
             if (s.mySosActive) {
                 Notice(Color(0xFFFFE4E4), "Ton alerte SOS est en cours", null, "Tout va bien : annuler l'alerte") { Actions.endSos(ctx) }
             }

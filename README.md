@@ -52,6 +52,19 @@ gardés.
 - Les envois passent par une file d'attente (WorkManager) : sans réseau, ils
   partent dès que le réseau revient.
 
+## Mises à jour
+
+À chaque modification poussée sur `main`, GitHub lance les tests, construit
+l'APK, le signe avec la clé du foyer (secrets `BONPORT_KEYSTORE_B64` et
+`BONPORT_KEYSTORE_PASSWORD`) et le publie dans les Releases du dépôt (public).
+Ancre vérifie ces Releases au démarrage et deux fois par jour : un bandeau
+« Mise à jour disponible » apparaît sur l'accueil, et un appui sur « Mettre à
+jour » télécharge puis installe la nouvelle version. Android vérifie que la
+nouvelle version est signée avec la même clé. La première fois, il demande
+d'autoriser Ancre à installer des applis. Ensuite (Android 12 et plus), les
+mises à jour s'installent sans confirmation. Réglages > Version permet aussi de
+vérifier à la main.
+
 ## Widgets
 
 Six widgets pour l'écran d'accueil (appui long sur le fond d'écran > Widgets >

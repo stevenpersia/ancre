@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Mises à jour intégrées (Android demande toujours confirmation la première fois). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".BonPortApp"
@@ -141,6 +143,11 @@
 
         <receiver
             android:name=".service.ActionReceiver"
+            android:exported="false" />
+
+        <!-- Résultat de l'installation d'une mise à jour. -->
+        <receiver
+            android:name=".update.UpdateReceiver"
             android:exported="false" />
 
         <receiver

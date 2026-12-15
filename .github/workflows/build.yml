@@ -54,5 +54,5 @@ jobs:
         run: |
           gh release create "v1.0.${{ github.run_number }}" Ancre.apk \
             --title "Ancre 1.0.${{ github.run_number }}" \
-            --notes "$(git log -1 --pretty=%B)" \
+            --notes "$(git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session):')" \
             --latest

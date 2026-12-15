@@ -47,6 +47,7 @@ class ScreenshotTest {
                 ),
             )
         }
+        Store.update { it.copy(update = app.bonport.data.UpdateInfo(999, "1.0.8", "Mises à jour intégrées", "", 2_900_000)) }
         rule.setContent { AncreTheme { MainScaffold(Store.current) } }
         rule.waitForIdle()
         val view = rule.activity.window.decorView

@@ -53,6 +53,16 @@ data class MemberState(
     val toAt: Long = 0,
 )
 
+/** Une version plus récente d'Ancre, trouvée sur GitHub. */
+@Serializable
+data class UpdateInfo(
+    val code: Int,
+    val name: String,
+    val notes: String,
+    val url: String,
+    val size: Long,
+)
+
 @Serializable
 data class LogEntry(val at: Long, val who: String, val text: String)
 
@@ -97,6 +107,10 @@ data class AppState(
     val myFromAt: Long = 0,
     val myToPlace: String? = null,
     val myToAt: Long = 0,
+    // Mises à jour de l'app (publiées sur GitHub)
+    val update: UpdateInfo? = null,
+    val updateCheckedAt: Long = 0,
+    val updateNotifiedCode: Int = 0,
 ) {
     val others: List<MemberState> get() = members.values.filter { it.id != myId }.sortedBy { it.name }
 

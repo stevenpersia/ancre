@@ -30,6 +30,7 @@ import app.bonport.data.AppState
 import app.bonport.data.Store
 import app.bonport.geo.Geofences
 import app.bonport.service.LinkService
+import app.bonport.update.Updater
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +41,18 @@ class MainActivity : ComponentActivity() {
             LinkService.start(this)
             Geofences.sync(this)
         }
+        Updater.checkIfStale(this)
         setContent { AncreTheme { Root() } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Updater.appVisible = true
+    }
+
+    override fun onPause() {
+        Updater.appVisible = false
+        super.onPause()
     }
 }
 

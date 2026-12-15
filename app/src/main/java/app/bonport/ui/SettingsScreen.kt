@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.bonport.Actions
-import app.bonport.BuildConfig
 import app.bonport.Fmt
 import app.bonport.data.AppState
 import app.bonport.data.PairCode
@@ -229,9 +228,11 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
         WidgetsCard()
 
         // ——— À propos ———
+        SectionTitle("Version")
+        AncreCard { UpdateSection(s) }
+
         SectionTitle("À propos")
         AncreCard(spacing = 8.dp) {
-            Text("Ancre ${BuildConfig.VERSION_NAME}", fontWeight = FontWeight.SemiBold)
             Text(
                 "Les messages passent par le relais gratuit ${s.household?.server?.removePrefix("https://")}, " +
                     "chiffrés avec une clé que seuls vos téléphones connaissent : le relais ne peut rien lire.",
