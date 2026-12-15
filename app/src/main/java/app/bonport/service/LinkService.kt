@@ -98,7 +98,7 @@ class LinkService : Service() {
             try {
                 val s = Store.current
                 // Reprend là où on s'était arrêté (ntfy garde les messages 12 h).
-                val since = maxOf(s.lastMsgTime - 5, h.joinedAt / 1000)
+                val since = maxOf(s.lastMsgTime - 5, h.joinedAt / 1000 - 60)
                 val c = Ntfy.stream(h, since).also { call = it }
                 c.execute().use { resp ->
                     if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")

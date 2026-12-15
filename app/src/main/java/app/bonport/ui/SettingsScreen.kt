@@ -3,7 +3,6 @@
 package app.bonport.ui
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.widget.Toast
@@ -65,7 +64,11 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
         refresh++
         Geofences.sync(ctx)
     }
-    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission(), afterPermission)
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        afterPermission(granted)
+        // Après deux refus, Android n'affiche plus la demande : on ouvre les réglages de l'app.
+        if (!granted) runCatching { ctx.startActivity(appSettingsIntent(ctx)) }
+    }
     val fineLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions(), afterPermission)
     val backgroundLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         afterPermission(granted)
@@ -85,8 +88,8 @@ fun SettingsScreen(s: AppState, modifier: Modifier) {
                 SetupStep.BATTERY -> ctx.startActivity(batteryOptimizationIntent(ctx))
                 SetupStep.UNUSED_APP -> ctx.startActivity(unusedAppIntent(ctx))
             }
-        } catch (_: ActivityNotFoundException) {
-            ctx.startActivity(appSettingsIntent(ctx))
+        } catch (_: Exception) {
+            runCatching { ctx.startActivity(appSettingsIntent(ctx)) }
         }
     }
 
