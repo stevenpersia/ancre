@@ -16,6 +16,7 @@ import app.bonport.data.Household
 import app.bonport.data.MemberState
 import app.bonport.data.Store
 import app.bonport.widget.ActionsWidget
+import app.bonport.widget.ArrivedWidget
 import app.bonport.widget.BigWidget
 import app.bonport.widget.DuoWidget
 import app.bonport.widget.MiniWidget
@@ -55,7 +56,7 @@ class WidgetShotTest {
                     ),
                 ),
                 myFromPlace = "Maison", myFromAt = t + 9 * 60_000, myToPlace = null, myToAt = 0,
-                activeSos = null, mySosActive = false,
+                activeSos = null, mySosActive = false, arrivedSentAt = 0,
             )
         }
     }
@@ -89,8 +90,18 @@ class WidgetShotTest {
         render(ActionsWidget(), 344, 76, "widget_actions")
         render(DuoWidget(), 344, 168, "widget_duo")
         render(SosWidget(), 76, 76, "widget_sos")
+        render(ArrivedWidget(), 76, 76, "widget_arrived")
         render(MiniWidget(), 164, 76, "widget_mini")
         render(BigWidget(), 164, 168, "widget_big")
+    }
+
+    @Test
+    fun justSent() {
+        setup()
+        Store.update { it.copy(arrivedSentAt = System.currentTimeMillis()) }
+        render(ArrivedWidget(), 76, 76, "sent_arrived")
+        render(ActionsWidget(), 344, 76, "sent_actions")
+        render(DuoWidget(), 344, 168, "sent_duo")
     }
 
     @Test
@@ -101,5 +112,6 @@ class WidgetShotTest {
         render(StatusWidget(), 344, 168, "alert_sos_status")
         render(MiniWidget(), 164, 76, "alert_sos_mini")
         render(DuoWidget(), 344, 168, "alert_sos_duo")
+        render(BigWidget(), 164, 168, "alert_sos_big")
     }
 }

@@ -93,8 +93,12 @@ object Actions {
             urgent = true,
         )
         val now = System.currentTimeMillis()
-        Store.update { it.copy(myLastEvent = "👍 Bien arrivé·e" + (label?.let { l -> " ($l)" } ?: ""), myLastEventAt = now) }
+        Store.update {
+            it.copy(myLastEvent = "👍 Bien arrivé·e" + (label?.let { l -> " ($l)" } ?: ""), myLastEventAt = now, arrivedSentAt = now)
+        }
         Store.log("Toi", "👍 « Bien arrivé·e » envoyé")
+        // Les widgets restent verts une minute, puis reviennent à l'orange.
+        app.bonport.widget.Widgets.refreshLater(ctx, app.bonport.widget.Widgets.SENT_MS + 1_000)
     }
 
     fun sendSos(ctx: Context) {

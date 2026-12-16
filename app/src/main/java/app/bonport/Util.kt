@@ -39,6 +39,9 @@ object Fmt {
 
     fun time(at: Long): String = hm.format(Date(at))
 
+    /** Une durée en minutes : « 19 min », « 1 h 05 ». */
+    fun duration(min: Long): String = if (min < 60) "$min min" else "${min / 60} h ${(min % 60).toString().padStart(2, '0')}"
+
     /** Version courte pour les coins de cartes : « il y a 4 min », « il y a 3 h », « 12 déc. ». */
     fun short(at: Long, now: Long = System.currentTimeMillis()): String {
         if (at <= 0) return "jamais"

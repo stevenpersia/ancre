@@ -108,6 +108,18 @@
         </receiver>
 
         <receiver
+            android:name=".widget.ArrivedWidgetReceiver"
+            android:exported="true"
+            android:label="@string/w_arrived">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_arrived" />
+        </receiver>
+
+        <receiver
             android:name=".widget.MiniWidgetReceiver"
             android:exported="true"
             android:label="@string/w_mini">

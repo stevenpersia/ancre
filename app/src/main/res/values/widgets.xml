@@ -12,4 +12,6 @@
     <string name="w_mini_desc">Juste le lieu, l\'heure et la batterie.</string>
     <string name="w_big">Ancre · En grand</string>
     <string name="w_big_desc">Le lieu en gros, en orange fluo. Passe au rouge en cas d\'alerte.</string>
+    <string name="w_arrived">Ancre · Bien arrivé·e</string>
+    <string name="w_arrived_desc">Un appui : « Je suis bien arrivé·e » est envoyé. Le rond passe au vert.</string>
 </resources>

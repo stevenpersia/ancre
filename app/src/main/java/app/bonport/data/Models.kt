@@ -107,6 +107,8 @@ data class AppState(
     val myFromAt: Long = 0,
     val myToPlace: String? = null,
     val myToAt: Long = 0,
+    /** Dernier « Bien arrivé·e » envoyé (les widgets passent au vert une minute). */
+    val arrivedSentAt: Long = 0,
     // Mises à jour de l'app (publiées sur GitHub)
     val update: UpdateInfo? = null,
     val updateCheckedAt: Long = 0,
