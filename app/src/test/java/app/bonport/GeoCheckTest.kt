@@ -71,4 +71,31 @@ class GeoCheckTest {
         GeoCheck.apply(ctx, home, enter = false, at = 7 * h, loc = null)
         assertEquals(1, Store.current.log.count { it.at > 5 * h })
     }
+
+    @Test
+    fun nightBurstOfDeparturesIsIgnored() {
+        val h = 3_600_000L
+        val canopee = Place("c", "La Canopée des Possibles", 48.80, 2.30)
+        val francoise = Place("f", "Françoise", 48.81, 2.31)
+        Store.update { it.copy(places = listOf(home, school, canopee, francoise)) }
+        // Le soir : on rentre à la maison.
+        GeoCheck.apply(ctx, home, enter = true, at = 23 * h, loc = null)
+        // La nuit, Android annonce d'un coup des départs de lieux où l'on n'était pas…
+        GeoCheck.apply(ctx, canopee, enter = false, at = 24 * h, loc = null)
+        GeoCheck.apply(ctx, francoise, enter = false, at = 24 * h, loc = null)
+        GeoCheck.apply(ctx, school, enter = false, at = 24 * h, loc = null)
+        // …puis une « arrivée » à la maison, où l'on est déjà.
+        GeoCheck.apply(ctx, home, enter = true, at = 24 * h, loc = null)
+        assertEquals(listOf("Arrivée : Maison"), Store.current.log.map { it.text.substringAfter(" ").removeSuffix(" (envoyé)") })
+        assertEquals("Maison", Store.current.myToPlace)
+        // Le matin, le vrai départ de la maison compte bien.
+        GeoCheck.apply(ctx, home, enter = false, at = 31 * h, loc = null)
+        assertEquals(2, Store.current.log.size)
+    }
+
+    @Test
+    fun firstDepartureCountsWhenNothingIsKnownYet() {
+        GeoCheck.apply(ctx, school, enter = false, at = 3_600_000L, loc = null)
+        assertEquals(1, Store.current.log.count { it.text.contains("Départ : École") })
+    }
 }

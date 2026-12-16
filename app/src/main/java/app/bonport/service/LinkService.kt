@@ -56,7 +56,7 @@ class LinkService : Service() {
     }
 
     private val providersReceiver = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = Geofences.sync(c)
+        override fun onReceive(c: Context, i: Intent) = Geofences.onProvidersChanged(c)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -65,6 +65,7 @@ class LinkService : Service() {
         super.onCreate()
         Store.init(this)
         ContextCompat.registerReceiver(this, batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        Geofences.rememberLocationState(this)
         ContextCompat.registerReceiver(this, providersReceiver, IntentFilter(LocationManager.PROVIDERS_CHANGED_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
         val cm = getSystemService(ConnectivityManager::class.java)
         netCallback = object : ConnectivityManager.NetworkCallback() {

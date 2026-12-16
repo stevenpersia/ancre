@@ -6,6 +6,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.location.Location
+import android.location.LocationManager
+import androidx.core.location.LocationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -32,9 +34,22 @@ object Geofences {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
     )
 
+    /**
+     * Redéclarer les lieux remet à zéro ce qu'Android sait de nous : il peut alors annoncer
+     * d'un coup des « départs » de tous les lieux où l'on n'est pas. On ne le fait donc que
+     * si quelque chose a changé ([force] après un redémarrage ou le retour de la localisation,
+     * quand Android a lui-même oublié les lieux), ou au plus une fois par jour par sécurité.
+     */
     @SuppressLint("MissingPermission")
-    fun sync(ctx: Context) {
+    fun sync(ctx: Context, force: Boolean = false) {
         val app = ctx.applicationContext
+        val s0 = Store.current
+        val sig = signature(app, s0)
+        val now = System.currentTimeMillis()
+        if (!force && sig != null && sig == s0.geoSig && now - s0.geoSyncedAt < 24 * 3_600_000L) {
+            if (Runtime.geofencesActive.value == null) Runtime.geofencesActive.value = true
+            return
+        }
         val client = LocationServices.getGeofencingClient(app)
         val pi = pendingIntent(app)
         client.removeGeofences(pi).addOnCompleteListener {
@@ -62,12 +77,40 @@ object Geofences {
                 .build()
             try {
                 client.addGeofences(request, pi)
-                    .addOnSuccessListener { Runtime.geofencesActive.value = true }
+                    .addOnSuccessListener {
+                        Runtime.geofencesActive.value = true
+                        Store.update { st -> st.copy(geoSig = sig, geoSyncedAt = System.currentTimeMillis()) }
+                    }
                     .addOnFailureListener { Runtime.geofencesActive.value = false }
             } catch (_: SecurityException) {
                 Runtime.geofencesActive.value = false
             }
         }
+    }
+
+    /** Résumé des lieux à surveiller ; null si rien à surveiller ou s'il manque une autorisation. */
+    private fun signature(ctx: Context, s: AppState): String? {
+        if (s.household == null || !Perms.fine(ctx) || !Perms.background(ctx)) return null
+        val mine = s.places.filter { it.members.isEmpty() || s.myId in it.members }.take(90)
+        if (mine.isEmpty()) return null
+        return mine.sortedBy { it.id }.joinToString("|") { "${it.id},${it.lat},${it.lng},${it.radius}" }.hashCode().toString()
+    }
+
+    private var locationOn: Boolean? = null
+
+    /** La localisation vient d'être activée ou coupée. Android oublie les lieux quand on la coupe. */
+    fun onProvidersChanged(ctx: Context) {
+        val lm = ctx.getSystemService(LocationManager::class.java) ?: return
+        val on = LocationManagerCompat.isLocationEnabled(lm)
+        val before = locationOn
+        locationOn = on
+        if (on && before == false) sync(ctx, force = true)
+    }
+
+    /** À appeler quand on commence à écouter les changements de localisation. */
+    fun rememberLocationState(ctx: Context) {
+        val lm = ctx.getSystemService(LocationManager::class.java) ?: return
+        locationOn = LocationManagerCompat.isLocationEnabled(lm)
     }
 }
 
@@ -122,10 +165,17 @@ object GeoCheck {
     fun bestGuess(place: Place, lat: Double, lng: Double): Where =
         if (Places.distance(lat, lng, place.lat, place.lng) <= place.radius) Where.INSIDE else Where.OUTSIDE
 
-    /** Ce changement est-il un doublon de ce qu'on sait déjà (arrivée à un lieu où l'on est déjà…) ? */
+    /**
+     * Ce changement contredit-il ce qu'on sait déjà ?
+     * - arrivée à un lieu où l'on est déjà ;
+     * - départ d'un lieu où l'on n'est pas (Android en annonce parfois toute une série d'un coup,
+     *   par exemple la nuit, alors qu'on n'a pas bougé de chez soi).
+     */
     fun isDuplicate(s: AppState, place: Place, enter: Boolean): Boolean {
         val atPlace = s.myToPlace == place.name && s.myToAt >= s.myFromAt
-        return if (enter) atPlace else !atPlace && s.myFromPlace == place.name && s.myFromAt >= s.myToAt
+        if (enter) return atPlace
+        val unknown = s.myToPlace == null && s.myFromPlace == null
+        return !atPlace && !unknown
     }
 
     fun cancel(ctx: Context, placeId: String) {

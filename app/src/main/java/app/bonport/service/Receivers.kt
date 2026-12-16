@@ -13,7 +13,8 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Store.init(context)
         LinkService.start(context)
-        Geofences.sync(context)
+        // Android oublie les lieux au redémarrage et à la mise à jour : on les redéclare.
+        Geofences.sync(context, force = true)
         StatusWorker.schedule(context)
     }
 }
